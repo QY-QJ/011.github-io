@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>斯卡蒂 - 角色介绍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background-color: #fdfdfd;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        /* 动态花纹容器（滚动视差） */
+        .decorations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 单个装饰元素样式 */
+        .decoration-item {
+            position: absolute;
+            opacity: 0.7;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        /* 飘落动画 */
+        @keyframes float {
+            0% { transform: translateY(-10px) rotate(0deg); }
+            50% { transform: translateY(10px) rotate(180deg); }
+            100% { transform: translateY(-10px) rotate(360deg); }
+        }
+
+        /* 枫叶样式 */
+        .maple-leaf {
+            width: 30px;
+            height: 30px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238B4513"><path d="M12 2L9 9H2l7 7-4 9 9-4 7 7-4-9 7-7h-7l-3-7z"/></svg>') no-repeat center/contain;
+        }
+
+        /* 小鸭子样式 */
+        .duck {
+            width: 25px;
+            height: 25px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23FFD700"><path d="M8.5 11c-1.5 0-2.83.5-3.9 1.33l-1.34-1.34C4.2 9.2 6.03 8 8.5 8c3.86 0 7 3.14 7 7s-3.14 7-7 7c-1.78 0-3.37-.66-4.61-1.75L1.54 20l1.06-1.06c.5.5 1.1.8 1.7.9.6.1 1.2.1 1.8-.1.9-.3 1.7-.9 2.3-1.6.6-.7 1-1.5 1.2-2.4.2-.9.2-1.8-.1-2.7-.3-.9-.9-1.7-1.6-2.3-.7-.6-1.5-1-2.4-1.2-.9-.2-1.8-.2-2.7-.1-.9.1-1.7.5-2.4 1.1-.7.6-1.3 1.4-1.6 2.3-.3.9-.3 1.8-.1 2.7.2.9.6 1.7 1.2 2.4.6.7 1.4 1.3 2.3 1.6.9.3 1.8.3 2.7.1.9-.2 1.7-.6 2.4-1.2.7-.6 1.3-1.4 1.6-2.3.3-.9.3-1.8.1-2.7-.2-.9-.6-1.7-1.2-2.4-.7-.6-1.5-1-2.4-1.2-.9-.2-1.8-.2-2.7-.1z"/></svg>') no-repeat center/contain;
+        }
+
+        /* 糖果样式 */
+        .candy {
+            width: 20px;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23FF69B4"><path d="M17.5 12l-5-5-5 5 5 5 5-5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>') no-repeat center/contain;
+        }
+
+        /* 整体容器 */
+        .character-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: flex-start;
+            border: 1px solid #eee;
+            padding: 20px;
+            background-color: #ECECEC;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 左侧立绘区域 */
+        .left-section {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        /* 立绘hover微动效 */
+        .character-img {
+            width: 100%;
+            max-width: 400px;
+            display: block;
+            margin: 0 auto;
+            animation: fadeIn 1s ease;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .character-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* 角色彩蛋语录 */
+        .easter-egg {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        .quote {
+            position: absolute;
+            bottom: 30px;
+            right: 0;
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: none;
+            white-space: nowrap;
+            font-size: 14px;
+            color: #333;
+        }
+        .easter-egg:hover .quote {
+            display: block;
+        }
+
+        /* 右侧信息区域 */
+        .right-section {
+            flex: 1.5;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 头部信息栏 */
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            animation: fadeIn 1s ease 0.2s both;
+        }
+
+        /* 头像hover微动效 */
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 2px solid #eee;
+            animation: scaleIn 0.8s ease 0.4s both;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .avatar:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .name-box {
+            flex: 1;
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 2px solid #333;
+            animation: typing-name 1.5s steps(4) 0.6s both, blink 0.7s step-end infinite;
+        }
+
+        .english-name {
+            font-size: 16px;
+            color: #FF3333;
+            margin-top: 5px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 1.2s both;
+        }
+
+        /* 基础信息行（异能力可点击触发特效） */
+        .base-info {
+            display: flex;
+            gap: 30px;
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 1.5s both;
+        }
+        .ability-trigger {
+            cursor: pointer;
+            color: #FF3333;
+            transition: color 0.3s ease;
+        }
+        .ability-trigger:hover {
+            color: #FF3333;
+        }
+
+        /* 分割线 */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, #eee, #ccc, #eee);
+            margin: 15px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 1.7s both;
+        }
+
+        /* 角色背景（逐字逐行动画，永久显示） */
+        .content-box {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            width: 100%;
+        }
+        .line {
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 1px solid #333;
+            opacity: 0;
+            animation: typing-line 3s steps(40) forwards, blink 0.7s step-end infinite;
+        }
+        /* 仅光标消失，文字永久显示 */
+        .line.finished, .name.finished {
+            border-right: none !important;
+            animation: none !important;
+            opacity: 1 !important; /* 强制文字保持显示 */
+            width: 100% !important; /* 强制文字宽度100% */
+        }
+
+        /* 能力检测模块（点击展开/收起） */
+        .ability-test {
+            background-color: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 16s both;
+        }
+        .ability-test h4 {
+            color: #FF3333;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ability-arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+        .ability-detail {
+            display: none;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        /* 附录模块（点击展开/收起+图片hover） */
+        .appendix {
+            border-left: 3px solid #e67a8c;
+            padding-left: 15px;
+            margin: 10px 0;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 18s both;
+        }
+        .appendix h4 {
+            color: #FF3333;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .appendix-arrow {
+            font-size: 12px;
+            transition: transform 0.3s ease;
+        }
+        .appendix-detail {
+            display: none;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+        /* 附录图片hover微动效 */
+        .appendix-img {
+            width: 120px;
+            float: right;
+            margin-left: 15px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .appendix-img:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        /* 底部水印 */
+        .watermark {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease 20s both;
+        }
+
+        /* 异能力触发特效 */
+        #ability-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.2) 100%);
+            z-index: 999;
+            display: none;
+            animation: fadeOut 3s ease forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; display: none; }
+        }
+
+        /* 核心动画：淡入 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 核心动画：缩放进入 */
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* 姓名打字动画 */
+        @keyframes typing-name {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        /* 逐行打字动画 */
+        @keyframes typing-line {
+            from { width: 0; opacity: 1; }
+            to { width: 100%; opacity: 1; }
+        }
+
+        /* 核心动画：光标闪烁 */
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: #333; }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .character-container {
+                flex-direction: column;
+            }
+            .appendix-img {
+                float: none;
+                display: block;
+                margin: 10px auto;
+            }
+            .decoration-item {
+                transform: scale(0.8);
+            }
+            .line {
+                animation: typing-line 4s steps(30) forwards, blink 0.7s step-end infinite;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 异能力触发特效层 -->
+    <div id="ability-effect"></div>
+
+    <!-- 动态花纹/图案容器（滚动视差） -->
+    <div class="decorations">
+        <!-- 枫叶装饰 -->
+        <div class="decoration-item maple-leaf" style="top: 5%; left: 10%; animation-delay: 0s;"></div>
+        <div class="decoration-item maple-leaf" style="top: 15%; left: 85%; animation-delay: 1s;"></div>
+        <div class="decoration-item maple-leaf" style="top: 60%; left: 5%; animation-delay: 2s;"></div>
+        <div class="decoration-item maple-leaf" style="top: 80%; left: 90%; animation-delay: 3s;"></div>
+        <!-- 小鸭子装饰 -->
+        <div class="decoration-item duck" style="top: 25%; left: 20%; animation-delay: 0.5s;"></div>
+        <div class="decoration-item duck" style="top: 45%; left: 75%; animation-delay: 1.5s;"></div>
+        <div class="decoration-item duck" style="top: 70%; left: 30%; animation-delay: 2.5s;"></div>
+        <!-- 糖果装饰 -->
+        <div class="decoration-item candy" style="top: 35%; left: 5%; animation-delay: 0.3s;"></div>
+        <div class="decoration-item candy" style="top: 55%; left: 90%; animation-delay: 1.3s;"></div>
+        <div class="decoration-item candy" style="top: 90%; left: 25%; animation-delay: 2.3s;"></div>
+    </div>
+
+    <div class="character-container">
+        <!-- 左侧：角色立绘+彩蛋 -->
+        <div class="left-section">
+            <img src="7y6ut5128y4orra7thvkzopc3ozondl.png" alt="斯卡蒂" class="character-img">
+            <!-- 角色彩蛋语录 -->
+            <div class="easter-egg">
+                <span>✨</span>
+                <div class="quote">不可分割</div>
+            </div>
+        </div>
+
+        <!-- 右侧：角色信息 -->
+        <div class="right-section">
+            <!-- 头部：头像+姓名 -->
+            <div class="header-info">
+                <img src="7lc21dhyf5nw7xlkxq46bw9uqqop6j.png" alt="斯卡蒂头像" class="avatar">
+                <div class="name-box">
+                    <div class="name">星锑</div>
+                    <div class="english-name">Regulus</div>
+                </div>
+            </div>
+
+            <!-- 基础信息（异能力可点击） -->
+            <div class="base-info">
+                <div>年龄: 未知</div>
+                <div class="ability-trigger" onclick="triggerAbility()">分类: 神秘学家</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 角色背景（逐字逐行显示，永久保留） -->
+            <div class="content-box">
+                <div class="line" style="animation-delay: 2s;">文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</div>
+                <div class="line" style="animation-delay: 5s;">文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</div>
+                <div class="line" style="animation-delay: 8s;">文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</div>
+                <div class="line" style="animation-delay: 11s;">文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</div>
+                <div class="line" style="animation-delay: 14s;">文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</div>
+            </div>
+
+            <!-- 能力检测（点击展开/收起） -->
+            <div class="ability-test">
+                <h4 onclick="toggleContent('ability')">
+                   其他的东西: <span class="ability-arrow" id="ability-arrow">▶</span>
+                </h4>
+                <div class="ability-detail" id="ability-detail">
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- 附录（点击展开/收起） -->
+            <div class="appendix">
+                <h4 onclick="toggleContent('appendix')">
+                    你想加啥就加啥:文字文字<span class="7y6ut5128y4orra7thvkzopc3ozondl.png">▶</span>
+                </h4>
+                <div class="appendix-detail" id="appendix-detail">
+                    <img src="7lc21dhyf5nw7xlkxq46bw9uqqop6ej.png" alt="末日悲歌" class="appendix-img">
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字文字</p>
+                    <p>文字文字文字文字文字文字文字文字文字文字</p>
+                </div>
+            </div>
+
+            <!-- 底部水印 -->
+            <div class="watermark">小红书: CW制作禁止二次使用</div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 动态生成更多装饰元素
+        document.addEventListener('DOMContentLoaded', function() {
+            const decorations = document.querySelector('.decorations');
+            const types = ['maple-leaf', 'duck', 'candy'];
+            
+            for(let i=0; i<10; i++) {
+                const type = types[Math.floor(Math.random() * types.length)];
+                const item = document.createElement('div');
+                item.className = `decoration-item ${type}`;
+                item.style.top = `${Math.random() * 95}%`;
+                item.style.left = `${Math.random() * 95}%`;
+                item.style.animationDelay = `${Math.random() * 4}s`;
+                decorations.appendChild(item);
+            }
+
+            // 2. 打字动画完成后仅光标消失，文字永久显示
+            document.querySelectorAll('.line, .name').forEach(el => {
+                el.addEventListener('animationend', () => {
+                    if(el.classList.contains('line') || el.classList.contains('name')) {
+                        el.classList.add('finished');
+                    }
+                });
+            });
+        });
+
+        // 3. 内容展开/收起功能
+        function toggleContent(type) {
+            const detail = document.getElementById(`${type}-detail`);
+            const arrow = document.getElementById(`${type}-arrow`);
+            
+            if(detail.style.display === 'none' || detail.style.display === '') {
+                detail.style.display = 'block';
+                arrow.textContent = '▼';
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                detail.style.display = 'none';
+                arrow.textContent = '▶';
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // 4. 异能力触发特效
+        function triggerAbility() {
+            const effect = document.getElementById('ability-effect');
+            effect.style.display = 'block';
+            setTimeout(() => {
+                effect.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
